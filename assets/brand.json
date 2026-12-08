@@ -1,0 +1,17 @@
+{
+  "name": "ColourGen",
+  "tagline": "Matching colours, in your browser.",
+  "subtitle": "December 2026",
+  "icon": "../favicon.svg",
+  "fonts": {
+    "ui": [".AppleSystemUIFont", "Segoe UI", "Roboto"],
+    "mono": ["SF Mono", "Menlo", "Consolas"]
+  },
+  "accent": "#1a1a1a",
+  "themes": {
+    "dark": {"bg": "#161615", "surface": "#212120", "border": "#34332f",
+             "text": "#eeede9", "text_secondary": "#9a9993", "text_muted": "#9a9993"},
+    "light": {"bg": "#f6f5f2", "surface": "#ffffff", "border": "#e2e0da",
+              "text": "#1a1a1a", "text_secondary": "#6b6a66", "text_muted": "#6b6a66"}
+  }
+}

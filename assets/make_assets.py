@@ -1,10 +1,14 @@
-"""Draws the README banner (assets/banner.png) and the GitHub social card (assets/social-card.png)
-from favicon.svg, the app's dark theme and the tagline.
+"""Draws the README banner (assets/banner.png), the GitHub social card (assets/social-card.png)
+and the brand board (assets/brand-board.png) from favicon.svg, the theme and the tagline.
 
 Run from the project folder: python assets/make_assets.py
-Needs Playwright with Chromium: pip install playwright && python -m playwright install chromium
+Needs Python 3.10 or later, Playwright with Chromium, and PySide6:
+  pip install playwright PySide6 && python -m playwright install chromium
+The brand board is drawn by make_brand_board.py from brand.json. Keep brand.json in step with styles.css.
 """
 
+import subprocess
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -79,6 +83,12 @@ def main() -> None:
         browser.close()
     print("Wrote", ASSETS / "banner.png")
     print("Wrote", ASSETS / "social-card.png")
+
+    subprocess.run(
+        [sys.executable, str(ASSETS / "make_brand_board.py"), str(ASSETS / "brand.json"),
+         "--out", str(ASSETS / "brand-board.png")],
+        check=True,
+    )
 
 
 if __name__ == "__main__":

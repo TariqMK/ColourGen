@@ -139,11 +139,11 @@ The tests use the test runner built into Node.js 18 or later. Run from the proje
 </details>
 
 <details>
-<summary><strong>Update the screenshots and banner</strong></summary>
+<summary><strong>Update the screenshots and brand images</strong></summary>
 
-The scripts drive the real page in headless Chromium, with a fixed random seed, so each run gives the same images. They need Playwright:
+The screenshot script drives the real page in headless Chromium, with a fixed random seed, so each run gives the same images. The scripts need Python 3.10 or later, Playwright and PySide6:
 
-    pip install playwright
+    pip install playwright PySide6
     python -m playwright install chromium
 
 Run from the project folder:
@@ -151,7 +151,7 @@ Run from the project folder:
     python assets/make_screenshots.py
     python assets/make_assets.py
 
-`make_screenshots.py` writes the light and dark screenshots to `assets/screenshots/`. `make_assets.py` writes `assets/banner.png`.
+`make_screenshots.py` writes the light and dark screenshots to `assets/screenshots/`. `make_assets.py` writes the banner, the social card and the brand board. The brand board reads its colours and fonts from `assets/brand.json`, so update that file when `styles.css` changes.
 
 </details>
 
