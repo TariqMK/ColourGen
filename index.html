@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- ColourGen: a colour palette generator based on colour theory. Runs fully in the browser. -->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ColourGen</title>
+  <meta name="description" content="Generate colour palettes of up to 6 colours from colour theory harmonies. Lock colours, copy hex codes and export as text or PNG.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <h1 class="brand">ColourGen</h1>
+
+    <div class="controls">
+      <label class="field">
+        <span class="field-label">Harmony</span>
+        <select id="scheme"></select>
+      </label>
+
+      <div class="field">
+        <span class="field-label" id="count-label">Colours</span>
+        <div class="stepper" role="group" aria-labelledby="count-label">
+          <button type="button" id="count-down" aria-label="Remove a colour">−</button>
+          <output id="count" aria-live="polite">5</output>
+          <button type="button" id="count-up" aria-label="Add a colour">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="undo" class="ghost" title="Undo (Ctrl+Z / ⌘Z)" disabled>Undo</button>
+      <button type="button" id="export-text" class="ghost">Export text</button>
+      <button type="button" id="export-png" class="ghost">Export PNG</button>
+      <button type="button" id="generate" class="primary">Generate</button>
+    </div>
+  </header>
+
+  <main id="palette" class="palette" aria-label="Palette"></main>
+
+  <footer class="foot">
+    <p id="scheme-note"></p>
+    <p class="hint"><kbd>Space</kbd> generates. Runs in your browser. Nothing is sent anywhere.</p>
+  </footer>
+
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-head">
+        <h2 id="export-title">Export as text</h2>
+        <button value="close" class="ghost icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="tabs" role="radiogroup" aria-label="Format" id="format-tabs"></div>
+      <textarea id="export-output" rows="9" readonly spellcheck="false" aria-label="Exported text"></textarea>
+      <div class="dialog-actions">
+        <button type="button" id="download-text" class="ghost">Download file</button>
+        <button type="button" id="copy-text" class="primary">Copy</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <template id="swatch-template">
+    <section class="swatch">
+      <div class="tools">
+        <button type="button" class="tool lock" aria-pressed="false"></button>
+        <label class="tool edit" title="Pick a colour">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+          <input type="color" class="picker">
+        </label>
+        <button type="button" class="tool remove" title="Remove colour">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="info">
+        <button type="button" class="hex" title="Copy hex"></button>
+        <p class="values"></p>
+      </div>
+    </section>
+  </template>
+</body>
+</html>
