@@ -103,3 +103,34 @@ test('text formats', () => {
   assert.match(formatPalette(cols, 'scss'), /^\$colour-1: #112233;/);
   assert.deepEqual(JSON.parse(formatPalette(cols, 'json'))[0].rgb, [17, 34, 51]);
 });
+
+test('free colours change between generations when a colour is locked', () => {
+  // Regression: the locked colour fixed the whole harmony, so free colours only moved by a small jitter.
+  for (const scheme of SCHEME_KEYS) {
+    const slots = [null, '#DB527F', null, null, null];
+    const runs = [11, 22, 33, 44].map((seed) => generatePalette({ count: 5, scheme, slots, rng: seeded(seed) }).colours);
+    let total = 0, pairs = 0;
+    for (let a = 0; a < runs.length; a++) {
+      for (let b = a + 1; b < runs.length; b++) {
+        for (const i of [0, 2, 3, 4]) { total += colourDistance(runs[a][i], runs[b][i]); pairs++; }
+      }
+    }
+    const mean = total / pairs;
+    // Before the fix every scheme moved 0.03 or less. Monochromatic has one hue, so it moves less.
+    const needed = scheme === 'monochromatic' ? 0.04 : 0.09;
+    assert.ok(mean > needed, `${scheme}: free colours moved only ${mean.toFixed(3)} on average`);
+  }
+});
+
+test('free colours still follow the harmony of the locked colour', () => {
+  const anchor = hexToOklch('#DB527F');
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const { colours } = generatePalette({ count: 4, scheme: 'complementary', slots: ['#DB527F'], rng: seeded(seed) });
+    for (const c of colours.slice(1)) {
+      const o = hexToOklch(c);
+      if (o.c < 0.03) continue;
+      const d = Math.abs(((o.h - anchor.h + 540) % 360) - 180); // 0 = same hue, 180 = opposite
+      assert.ok(d < 15 || d > 165, `${c} is ${d.toFixed(0)}° from the locked hue`);
+    }
+  }
+});

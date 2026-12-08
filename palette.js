@@ -129,6 +129,7 @@ export const SCHEMES = {
   analogous: {
     label: 'Analogous',
     description: 'Neighbouring hues on the colour wheel. Calm and cohesive.',
+    roles: [-50, -25, 0, 25, 50],
     build(base, n, rng) {
       const span = Math.min(25 * (n - 1), 110);
       const lights = [0.04, -0.12, 0.1, -0.2, 0.16, -0.06];
@@ -142,12 +143,15 @@ export const SCHEMES = {
   monochromatic: {
     label: 'Monochromatic',
     description: 'One hue in several tints and shades. Simple and elegant.',
+    roles: [0],
     build(base, n, rng) {
+      // One random lightness in each of n equal bands, dark to light, so the
+      // colours stay spread out but differ every time.
       return Array.from({ length: n }, (_, i) => {
-        const t = n === 1 ? 0.5 : i / (n - 1);
+        const t = (i + 0.15 + rng() * 0.7) / n;
         return {
-          l: 0.26 + t * 0.68 + jitter(rng, 0.015),
-          c: Math.max(0.02, base.c * (1 - Math.abs(t - 0.45) * 1.1)),
+          l: 0.2 + t * 0.76,
+          c: Math.max(0.02, base.c * (0.6 + rng() * 0.6) * (1 - Math.abs(t - 0.45) * 1.1)),
           h: wrapHue(base.h + jitter(rng, 3)),
         };
       });
@@ -156,21 +160,25 @@ export const SCHEMES = {
   complementary: {
     label: 'Complementary',
     description: 'Two hues opposite each other (180°). High contrast.',
+    roles: [0, 180],
     build: hueSet([0, 180]),
   },
   splitComplementary: {
     label: 'Split complementary',
     description: 'A hue plus the two hues beside its complement (150° and 210°).',
+    roles: [0, 150, 210],
     build: hueSet([0, 150, 210]),
   },
   triadic: {
     label: 'Triadic',
     description: 'Three hues spaced evenly, 120° apart. Vibrant and balanced.',
+    roles: [0, 120, 240],
     build: hueSet([0, 120, 240]),
   },
   square: {
     label: 'Square (tetradic)',
     description: 'Four hues spaced evenly, 90° apart. Rich and varied.',
+    roles: [0, 90, 180, 270],
     build: hueSet([0, 90, 180, 270]),
   },
 };
@@ -179,6 +187,23 @@ export const SCHEME_KEYS = Object.keys(SCHEMES);
 
 function randomBase(rng) {
   return { l: 0.5 + rng() * 0.3, c: 0.09 + rng() * 0.1, h: rng() * 360 };
+}
+
+const pick = (list, rng) => list[Math.floor(rng() * list.length)];
+
+// Base colour for a palette built around a locked colour. The locked colour
+// keeps its hue in the harmony, but takes a random role in it (for example
+// either side of a split complementary), and the base lightness and chroma are
+// new each time. Without this, the free colours barely change between runs.
+function anchoredBase(anchorHex, scheme, rng) {
+  const a = hexToOklch(anchorHex);
+  // A near-grey anchor has no useful hue, so the other colours get their own.
+  if (a.c < 0.04) return { l: 0.4 + rng() * 0.4, c: 0.08 + rng() * 0.1, h: rng() * 360 };
+  return {
+    l: 0.4 + rng() * 0.4,
+    c: clamp(a.c * (0.7 + rng() * 0.6), 0.05, 0.25),
+    h: wrapHue(a.h - pick(SCHEMES[scheme].roles, rng)),
+  };
 }
 
 /**
@@ -192,14 +217,12 @@ function randomBase(rng) {
  */
 export function generatePalette({ count, scheme = 'auto', slots = [], rng = Math.random }) {
   const n = clamp(Math.round(count), MIN_COLOURS, MAX_COLOURS);
-  const used = SCHEMES[scheme] ? scheme : SCHEME_KEYS[Math.floor(rng() * SCHEME_KEYS.length)];
+  const used = SCHEMES[scheme] ? scheme : pick(SCHEME_KEYS, rng);
   const fixed = Array.from({ length: n }, (_, i) => (slots[i] ? normaliseHex(slots[i]) : null));
   const locked = fixed.filter(Boolean);
 
-  // The first locked colour anchors the harmony. A near-grey anchor has no
-  // useful hue, so the other colours get their own hue and chroma.
-  let base = locked.length ? hexToOklch(locked[0]) : randomBase(rng);
-  if (base.c < 0.04) base = { l: base.l, c: 0.08 + rng() * 0.1, h: rng() * 360 };
+  // The first locked colour anchors the harmony.
+  const base = locked.length ? anchoredBase(locked[0], used, rng) : randomBase(rng);
 
   const candidates = SCHEMES[used].build(base, n, rng).map(oklchToHex);
 

@@ -1,14 +1,24 @@
-# ColourGen
+![ColourGen. Matching colours, in your browser.](assets/banner.png)
 
 Make matching colour palettes of up to 6 colours, built on colour theory. Runs in your browser. Sends no data.
 
 **Contents:** [What it does](#what-it-does) · [Privacy](#privacy) · [Open it](#open-it) · [How to use](#how-to-use) · [For developers](#for-developers) · [Licence](#licence)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/palette-dark.png">
+  <img src="assets/screenshots/palette-light.png" alt="ColourGen showing a triadic palette of 5 colours, each with its hex code, RGB and HSL values" width="840">
+</picture>
 
 ## What it does
 
 ColourGen picks colours that go together. Each palette follows a colour harmony, a rule from colour theory about which hues work well side by side.
 
 ### Colour harmonies
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/monochromatic-dark.png">
+  <img src="assets/screenshots/monochromatic-light.png" alt="A monochromatic palette of 6 blues, from dark navy to pale blue" width="840">
+</picture>
 
 Choose a harmony, or let **Auto** pick one for each palette. The bar at the bottom of the page names the harmony and explains it in one line.
 
@@ -23,15 +33,32 @@ Choose a harmony, or let **Auto** pick one for each palette. The bar at the bott
 
 ### Lock the colours you like
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/locked-dark.png">
+  <img src="assets/screenshots/locked-light.png" alt="Two locked colours, each marked with a lock, and the lock, pencil and remove tools on the pink colour" width="840">
+</picture>
+
 Lock a colour and it stays when you generate again. The other colours are chosen to fit around it, so the palette still follows the harmony.
 
 ### Hex, RGB and HSL values
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/copy-dark.png">
+  <img src="assets/screenshots/copy-light.png" alt="The message "Copied #008BCD" after selecting a hex code" width="840">
+</picture>
 
 Every colour shows its hex code, RGB and HSL values. Click a hex code to copy it.
 
 ### Export as text or image
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/export-text-dark.png">
+  <img src="assets/screenshots/export-text-light.png" alt="The Export as text window with CSS variables selected" width="840">
+</picture>
+
 Save the palette as text: a hex list, CSS variables, SCSS variables or JSON. Or save it as a PNG image, 1600 x 1000 px, with each colour's hex and RGB values on it.
+
+<img src="assets/screenshots/export-png.png" alt="An exported PNG: 5 colour bands, each with its hex code and RGB values" width="840">
 
 ### Share a palette
 
@@ -108,6 +135,23 @@ The tests use the test runner built into Node.js 18 or later. Run from the proje
 - `app.js` draws the page and handles locking, editing, undo, the page address and exports.
 - Colours are generated in OKLCH, a colour space where equal steps look equal to the eye. Each harmony turns the hue by fixed angles from a base colour. Colours outside the sRGB range lose saturation until they fit.
 - The first locked colour is the base colour. Each locked colour replaces the generated colour closest to it.
+
+</details>
+
+<details>
+<summary><strong>Update the screenshots and banner</strong></summary>
+
+The scripts drive the real page in headless Chromium, with a fixed random seed, so each run gives the same images. They need Playwright:
+
+    pip install playwright
+    python -m playwright install chromium
+
+Run from the project folder:
+
+    python assets/make_screenshots.py
+    python assets/make_assets.py
+
+`make_screenshots.py` writes the light and dark screenshots to `assets/screenshots/`. `make_assets.py` writes `assets/banner.png`.
 
 </details>
 
