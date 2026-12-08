@@ -1,4 +1,5 @@
-"""Draws the README banner (assets/banner.png) from favicon.svg, the app's dark theme and the tagline.
+"""Draws the README banner (assets/banner.png) and the GitHub social card (assets/social-card.png)
+from favicon.svg, the app's dark theme and the tagline.
 
 Run from the project folder: python assets/make_assets.py
 Needs Playwright with Chromium: pip install playwright && python -m playwright install chromium
@@ -43,14 +44,41 @@ def banner_html() -> str:
     </body></html>"""
 
 
+# Social card: GitHub's repo card layout (1280 x 640 px, full bleed, 80 px safe area).
+# Icon 168 px with its top at 150 px, name 112 px beside it with a 40 px gap,
+# tagline 34 px monospace with its baseline at 420 px.
+def social_card_html() -> str:
+    icon = (ROOT / "favicon.svg").read_text(encoding="utf-8")
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+      html, body {{ margin: 0; }}
+      .card {{ position: relative; width: 1280px; height: 640px; background: {BG}; overflow: hidden; }}
+      .top {{ position: absolute; top: 150px; left: 0; right: 0; height: 168px;
+              display: flex; align-items: center; justify-content: center; gap: 40px; }}
+      .icon svg {{ width: 168px; height: 168px; display: block; }}
+      .name {{ font: 500 112px/1 {SANS}; color: {TEXT}; letter-spacing: -0.02em; }}
+      .tagline {{ position: absolute; left: 0; right: 0; top: 393px; text-align: center;
+                  font: 400 34px/1 {MONO}; color: {MUTED}; }}
+    </style></head><body>
+      <div class="card">
+        <div class="top"><div class="icon">{icon}</div><div class="name">{NAME}</div></div>
+        <div class="tagline">{TAGLINE}</div>
+      </div>
+    </body></html>"""
+
+
 def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 320}, device_scale_factor=2)
         page.set_content(banner_html())
         page.locator(".banner").screenshot(path=str(ASSETS / "banner.png"), omit_background=True)
+
+        page = browser.new_page(viewport={"width": 1280, "height": 640}, device_scale_factor=1)
+        page.set_content(social_card_html())
+        page.locator(".card").screenshot(path=str(ASSETS / "social-card.png"))
         browser.close()
     print("Wrote", ASSETS / "banner.png")
+    print("Wrote", ASSETS / "social-card.png")
 
 
 if __name__ == "__main__":
